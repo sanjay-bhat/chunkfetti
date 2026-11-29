@@ -30,7 +30,7 @@ jobs:
       - id: v
         run: bash scripts/next-version.sh
       - if: steps.v.outputs.skip != 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: release-notes
           path: release-notes.md
@@ -64,7 +64,7 @@ jobs:
           mkdir "$dir"
           cp target/${{ matrix.target }}/release/${{ matrix.exe }} README.md LICENSE-MIT LICENSE-APACHE "$dir"/
           if [ "${{ matrix.name }}" = windows-x64 ]; then 7z a "$dir.zip" "$dir" >/dev/null; else tar czf "$dir.tar.gz" "$dir"; fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: builder-${{ matrix.name }}
           path: chunkfetti-*.*z*
@@ -90,7 +90,7 @@ jobs:
           npm pack
           tar czf ../chunkfetti-viewer-site-${{ needs.version.outputs.tag }}.tar.gz -C dist .
           mv chunkfetti-viewer-*.tgz ..
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: viewer
           path: |
