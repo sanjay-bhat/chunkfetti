@@ -103,16 +103,25 @@ impl Assets {
             return Look { solid: false, top: [0; 3], side: [0; 3] };
         }
         let fallback = Look { solid: true, top: [150, 150, 150], side: [130, 130, 130] };
-        let model = self
-            .json(&format!("assets/{ns}/blockstates/{path}.json"))
-            .and_then(|bs| first_model(&bs));
+        let model = self.json(&format!("assets/{ns}/blockstates/{path}.json")).and_then(|bs| first_model(&bs));
         let (textures, parents, has_elements, fill) = match &model {
             Some(m) => self.resolve_model(m),
             None => (HashMap::new(), Vec::new(), true, 1.0),
         };
         // plants, torches, rails, signs and other small or flat things are left out of the far-away geometry
-        let skip_parent = ["cross", "tinted_cross", "template_torch", "template_torch_wall", "rail_flat", "rail_raised",
-            "flower_pot_cross", "crop", "stem_growth", "template_glass_pane_noside", "redstone_dust"];
+        let skip_parent = [
+            "cross",
+            "tinted_cross",
+            "template_torch",
+            "template_torch_wall",
+            "rail_flat",
+            "rail_raised",
+            "flower_pot_cross",
+            "crop",
+            "stem_growth",
+            "template_glass_pane_noside",
+            "redstone_dust",
+        ];
         if parents.iter().any(|p| skip_parent.iter().any(|s| p.ends_with(&format!("block/{s}")))) {
             return Look { solid: false, ..fallback };
         }
@@ -363,7 +372,13 @@ pub fn average_png(b: &[u8]) -> Option<[u8; 3]> {
                 4 => {
                     let p = a as i16 + up as i16 - c as i16;
                     let (pa, pb, pc) = ((p - a as i16).abs(), (p - up as i16).abs(), (p - c as i16).abs());
-                    let pr = if pa <= pb && pa <= pc { a } else if pb <= pc { up } else { c };
+                    let pr = if pa <= pb && pa <= pc {
+                        a
+                    } else if pb <= pc {
+                        up
+                    } else {
+                        c
+                    };
                     v.wrapping_add(pr)
                 }
                 _ => return None,
@@ -408,9 +423,7 @@ mod tests {
         let mut raw = Vec::new();
         for _ in 0..h {
             raw.push(0);
-            for _ in 0..w {
-                raw.extend_from_slice(&px);
-            }
+            raw.extend(px.repeat(w));
         }
         let mut z = ZlibEncoder::new(Vec::new(), Compression::fast());
         z.write_all(&raw).unwrap();
@@ -447,17 +460,27 @@ mod tests {
             std::fs::write(f, b).unwrap();
         };
         w("assets/test/blockstates/brick.json", br#"{"variants":{"":{"model":"test:block/brick"}}}"#);
-        w("assets/test/models/block/brick.json", br##"{"parent":"test:block/cube","textures":{"all":"test:block/brick"}}"##);
+        w(
+            "assets/test/models/block/brick.json",
+            br##"{"parent":"test:block/cube","textures":{"all":"test:block/brick"}}"##,
+        );
         w("assets/test/models/block/cube.json", br#"{"elements":[{"from":[0,0,0],"to":[16,16,16]}]}"#);
         w("assets/test/textures/block/brick.png", &png(2, 2, [200, 50, 40, 255]));
         w("assets/test/blockstates/flower.json", br#"{"variants":{"":{"model":"test:block/flower"}}}"#);
-        w("assets/test/models/block/flower.json", br#"{"parent":"minecraft:block/cross","textures":{"cross":"test:block/brick"}}"#);
+        w(
+            "assets/test/models/block/flower.json",
+            br#"{"parent":"minecraft:block/cross","textures":{"cross":"test:block/brick"}}"#,
+        );
         w("assets/test/blockstates/bars.json", br#"{"multipart":[{"apply":{"model":"test:block/bars_post"}}]}"#);
-        w("assets/test/models/block/bars_post.json",
-          br#"{"textures":{"bars":"test:block/brick"},"elements":[{"from":[7,0,7],"to":[9,16,9]}]}"#);
+        w(
+            "assets/test/models/block/bars_post.json",
+            br#"{"textures":{"bars":"test:block/brick"},"elements":[{"from":[7,0,7],"to":[9,16,9]}]}"#,
+        );
         w("assets/test/blockstates/slab.json", br#"{"variants":{"type=bottom":{"model":"test:block/slab"}}}"#);
-        w("assets/test/models/block/slab.json",
-          br#"{"textures":{"all":"test:block/brick"},"elements":[{"from":[0,0,0],"to":[16,8,16]}]}"#);
+        w(
+            "assets/test/models/block/slab.json",
+            br#"{"textures":{"all":"test:block/brick"},"elements":[{"from":[0,0,0],"to":[16,8,16]}]}"#,
+        );
         let mut a = Assets::default();
         a.add(&dir).unwrap();
         assert!(!a.look("test:bars").solid, "a thin post is left out");

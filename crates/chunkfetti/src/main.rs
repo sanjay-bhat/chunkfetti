@@ -223,7 +223,13 @@ fn build(args: &[String]) -> ExitCode {
     let o = build::Options { world, out, threads: threads.unwrap_or_else(|| default_threads(cores)).max(1), area };
     match build::run(&o, &a) {
         Ok(s) => {
-            println!("tileset: {} ({} levels, {} tiles, {:.1} MB)", o.out.join("tileset.json").display(), s.levels, s.tiles, s.bytes as f64 / 1e6);
+            println!(
+                "tileset: {} ({} levels, {} tiles, {:.1} MB)",
+                o.out.join("tileset.json").display(),
+                s.levels,
+                s.tiles,
+                s.bytes as f64 / 1e6
+            );
             ExitCode::SUCCESS
         }
         Err(e) => {

@@ -1,0 +1,21 @@
+name: Feature request
+description: An idea that would make chunkfetti better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: The problem or the world you're trying to show, rather than a solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+      description: How you picture it working, if you have an idea.
+  - type: textarea
+    id: else
+    attributes:
+      label: Anything else
+      description: Other maps or tools that do this well, screenshots, sketches.

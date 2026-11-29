@@ -14,7 +14,8 @@ pub struct Mesh {
 }
 
 /// Face directions: (axis, +1/-1) with the light each one gets.
-const DIRS: [(usize, i32, f32); 6] = [(1, 1, 1.0), (1, -1, 0.5), (0, 1, 0.8), (0, -1, 0.8), (2, 1, 0.65), (2, -1, 0.65)];
+const DIRS: [(usize, i32, f32); 6] =
+    [(1, 1, 1.0), (1, -1, 0.5), (0, 1, 0.8), (0, -1, 0.8), (2, 1, 0.65), (2, -1, 0.65)];
 
 /// Meshes a tile grid whose north-west corner is at world block (x0, z0), at `scale` blocks per voxel.
 /// Coordinates are world blocks (x east, y up, z south: the game's own axes).
@@ -114,7 +115,8 @@ pub fn mesh(g: &Grid, x0: i64, z0: i64, scale: i32) -> Mesh {
                     let (a, b, c3) = (m.pos[base as usize], m.pos[base as usize + 1], m.pos[base as usize + 2]);
                     let e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
                     let e2 = [c3[0] - a[0], c3[1] - a[1], c3[2] - a[2]];
-                    let n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+                    let n =
+                        [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
                     if n[axis] * dir as f32 > 0.0 {
                         m.idx.extend_from_slice(&[base, base + 1, base + 2, base, base + 2, base + 3]);
                     } else {
@@ -183,7 +185,7 @@ impl Mesh {
             ]
         });
         let mut js = serde_json::to_vec(&json).unwrap();
-        while js.len() % 4 != 0 {
+        while !js.len().is_multiple_of(4) {
             js.push(b' ');
         }
         let total = 12 + 8 + js.len() + 8 + bin.len();

@@ -6,7 +6,10 @@ use std::io::Write;
 use std::path::Path;
 
 /// Free-tier limits of common static hosts (check the host's own docs; these change).
-const HOSTS: [(&str, Option<u64>, Option<u64>, Option<u64>); 2] = [
+/// name, max files, max bytes per file, max total bytes
+type HostLimits = (&'static str, Option<u64>, Option<u64>, Option<u64>);
+
+const HOSTS: [HostLimits; 2] = [
     // name, max files, max bytes per file, max total bytes
     ("Cloudflare Pages", Some(20_000), Some(25 * 1024 * 1024), None),
     ("GitHub Pages", None, Some(100 * 1024 * 1024), Some(1_000_000_000)),
@@ -104,7 +107,8 @@ pub fn run(out: &Path) -> Result<serde_json::Value, String> {
         })).collect::<Vec<_>>(),
         "hosts": hosts,
     });
-    std::fs::write(out.join("size-report.json"), serde_json::to_vec_pretty(&report).unwrap()).map_err(|e| e.to_string())?;
+    std::fs::write(out.join("size-report.json"), serde_json::to_vec_pretty(&report).unwrap())
+        .map_err(|e| e.to_string())?;
     Ok(report)
 }
 
