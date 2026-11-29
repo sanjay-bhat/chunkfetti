@@ -26,7 +26,9 @@ pub fn from565(v: u16) -> [u8; 3] {
 
 /// Packs a solid voxel; never returns 0 (that means empty).
 pub fn pack(top: [u8; 3], side: [u8; 3]) -> u32 {
-    ((rgb565(top) as u32) << 16) | (rgb565(side) as u32) | 0x0001_0000_u32 * ((top == [0; 3] && side == [0; 3]) as u32)
+    ((rgb565(top) as u32) << 16)
+        | (rgb565(side) as u32)
+        | (0x0001_0000_u32 * ((top == [0; 3] && side == [0; 3]) as u32))
 }
 
 pub fn top_of(v: u32) -> [u8; 3] {
@@ -151,7 +153,7 @@ impl Half {
     pub fn column(&self, hx: usize, hz: usize) -> Vec<u32> {
         let mut out = Vec::with_capacity(self.ny);
         for &(n, v) in &self.cols[hz * HALF + hx] {
-            out.extend(std::iter::repeat(v).take(n as usize));
+            out.extend(std::iter::repeat_n(v, n as usize));
         }
         out
     }

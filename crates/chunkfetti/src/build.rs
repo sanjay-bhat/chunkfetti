@@ -88,11 +88,12 @@ pub fn run(o: &Options, assets: &Assets) -> Result<Stats, String> {
                     let mut job = job.clone();
                     job.sort_by_key(|t| (t.1, t.0));
                     for (tx, tz) in job {
-                        let g = leaf_grid(&mut w, &mut decoded, &names, assets, &mut looks, origin.0 + tx, origin.1 + tz);
+                        let g =
+                            leaf_grid(&mut w, &mut decoded, &names, assets, &mut looks, origin.0 + tx, origin.1 + tz);
                         let n = finish(&g, 0, tx, tz, origin, &o.out, &cache, &infos);
                         bytes.fetch_add(n, Ordering::Relaxed);
                         let d = done.fetch_add(1, Ordering::Relaxed) + 1;
-                        if d % 500 == 0 {
+                        if d.is_multiple_of(500) {
                             println!("level 0: {d}/{} tiles  {:.0}s", leaves.len(), t0.elapsed().as_secs_f32());
                         }
                     }
@@ -108,12 +109,8 @@ pub fn run(o: &Options, assets: &Assets) -> Result<Stats, String> {
     let mut level = 0usize;
     while cur.len() > 1 || level == 0 {
         level += 1;
-        let parents: Vec<(i32, i32)> = cur
-            .iter()
-            .map(|&(x, z)| (x.div_euclid(2), z.div_euclid(2)))
-            .collect::<HashSet<_>>()
-            .into_iter()
-            .collect();
+        let parents: Vec<(i32, i32)> =
+            cur.iter().map(|&(x, z)| (x.div_euclid(2), z.div_euclid(2))).collect::<HashSet<_>>().into_iter().collect();
         let infos: Mutex<HashMap<(i32, i32), TileInfo>> = Mutex::new(HashMap::new());
         let next = AtomicUsize::new(0);
         std::thread::scope(|sc| {
@@ -208,10 +205,7 @@ fn leaf_grid(
     let mut sy = (i32::MAX, i32::MIN);
     for cz in c0z..=c1z {
         for cx in c0x..=c1x {
-            if !decoded.contains_key(&(cx, cz)) {
-                let c = w.chunk(cx, cz, names);
-                decoded.insert((cx, cz), c);
-            }
+            decoded.entry((cx, cz)).or_insert_with(|| w.chunk(cx, cz, names));
             if let Some(Some(c)) = decoded.get(&(cx, cz)) {
                 for (y, _) in &c.sections {
                     sy = (sy.0.min(*y), sy.1.max(*y));
@@ -248,7 +242,11 @@ fn leaf_grid(
                             }
                             let v = *looks[id].get_or_insert_with(|| {
                                 let l = assets.look(name_list.get(id).map(String::as_str).unwrap_or("minecraft:air"));
-                                if l.solid { pack(l.top, l.side) } else { 0 }
+                                if l.solid {
+                                    pack(l.top, l.side)
+                                } else {
+                                    0
+                                }
                             });
                             if v != 0 {
                                 g.set(gx as usize, ybase + ly, gz as usize, v);
@@ -267,7 +265,8 @@ fn leaf_grid(
 /// Grid of tile (px, pz) one level up, from its children's half grids at `child_level` (and their neighbours').
 fn parent_grid(cache: &Path, child_level: usize, px: i32, pz: i32) -> Grid {
     let dir = cache.join(child_level.to_string());
-    let load = |x: i32, z: i32| -> Option<Half> { Half::from_bytes(&std::fs::read(dir.join(format!("{x}_{z}.bin"))).ok()?) };
+    let load =
+        |x: i32, z: i32| -> Option<Half> { Half::from_bytes(&std::fs::read(dir.join(format!("{x}_{z}.bin"))).ok()?) };
     // the 4x4 block of child tiles around this parent: the middle 2x2 are its own, the ring gives the border
     let mut kids: HashMap<(i32, i32), Half> = HashMap::new();
     for j in -1..3 {
@@ -315,7 +314,13 @@ fn parent_grid(cache: &Path, child_level: usize, px: i32, pz: i32) -> Grid {
 /// which is exactly how glTF's y-up content is turned z-up by 3D Tiles readers.
 fn write_tileset(out: &Path, levels: &[HashMap<(i32, i32), TileInfo>], origin: (i32, i32)) -> Result<(), String> {
     type Levels = [HashMap<(i32, i32), TileInfo>];
-    fn node(levels: &Levels, origin: (i32, i32), level: usize, tx: i32, tz: i32) -> Option<(serde_json::Value, i32, i32)> {
+    fn node(
+        levels: &Levels,
+        origin: (i32, i32),
+        level: usize,
+        tx: i32,
+        tz: i32,
+    ) -> Option<(serde_json::Value, i32, i32)> {
         let info = levels[level].get(&(tx, tz)).copied();
         let mut children = Vec::new();
         let (mut ylo, mut yhi) = match info {
@@ -357,7 +362,8 @@ fn write_tileset(out: &Path, levels: &[HashMap<(i32, i32), TileInfo>], origin: (
     }
     let top = levels.len() - 1;
     let roots: Vec<(i32, i32)> = levels[top].keys().copied().collect();
-    let mut rs: Vec<serde_json::Value> = roots.iter().filter_map(|&(x, z)| node(levels, origin, top, x, z).map(|n| n.0)).collect();
+    let mut rs: Vec<serde_json::Value> =
+        roots.iter().filter_map(|&(x, z)| node(levels, origin, top, x, z).map(|n| n.0)).collect();
     let root = if rs.len() == 1 {
         rs.pop().unwrap()
     } else {
@@ -389,9 +395,7 @@ mod tests {
             for cx in 0..3 {
                 // section 0: bottom layer stone; pillar at (5, *, 5) in chunk (1, 1)
                 let mut idx = vec![0u16; 4096];
-                for i in 0..256 {
-                    idx[i] = 1;
-                }
+                idx[..256].fill(1);
                 if cx == 1 && cz == 1 {
                     for y in 0..16 {
                         idx[(y << 8) | (5 << 4) | 5] = 1;
