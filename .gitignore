@@ -18,3 +18,16 @@ region/
 .DS_Store
 release-notes.md
 /viewer/public/tiles
+
+# Never commit secrets: keep keys and tokens in GitHub Actions secrets, not files.
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+.wrangler/
+*.pem
+*.key
+*.p12
+.npmrc
+.netrc
