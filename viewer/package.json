@@ -15,12 +15,12 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "3d-tiles-renderer": "0.5.4",
+    "3d-tiles-renderer": "0.5.5",
     "three": "0.187.0"
   },
   "devDependencies": {
     "@types/three": "0.187.0",
     "typescript": "7.0.2",
-    "vite": "8.3.8"
+    "vite": "8.4.4"
   }
 }
